@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+     <link rel="icon" type="image/png" href="{% static 'img/logo_epl.png' %}">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+       
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i> EPL Stats
+        </div>
+
+       <nav class="sidebar-menu">
+        <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+        </a>
+
+        <a href="{% url 'upload_data' %}" class="menu-item {% if request.resolver_match.url_name == 'upload_data' %}active{% endif %}">
+            <i class="fa-solid fa-file-import"></i> Importer des données
+        </a>
+
+        <a href="{% url 'student_list' %}" class="menu-item {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i> Liste des Étudiants
+        </a>
+
+        <a href="{% url 'export_csv' %}" class="menu-item {% if request.resolver_match.url_name == 'export_csv' %}active{% endif %}">
+            <i class="fa-solid fa-file-export"></i> Exporter Statistiques
+        </a>
+    </nav>
+
+        
+    </aside>
+
+    <div class="main-content">
+        
+        <header class="navbar">
+            <div class="page-title">
+                <h3 style="margin:0; font-weight: 600; color: #374151;">Gestion etudiant</h3>
+            </div>
+
+            <div class="navbar-user">
+                <div class="user-info">
+                    <span class="name">Administrateur</span>
+                    <span class="role">EPL Officiel</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=007bff&color=fff" alt="Profil" class="profile-pic">
+            </div>
+        </header>
+<div class="container">
+
+    <h1>Liste des Étudiants</h1>
+
+ 
+
+    <!-- ===================== SEARCH ===================== -->
+
+   <form method="GET" action="{% url 'student_list' %}" class="search-box">
+    <input
+        type="text"
+        name="q"
+        placeholder="Rechercher..."
+        value="{{ query|default:'' }}"
+    >
+    <button type="submit">Rechercher 🔍</button>
+
+    <a href="?sort=moyenne_desc{% if query %}&q={{ query }}{% endif %}" 
+       class="btn-sort" 
+       style="margin-left: 10px; padding: 10px 15px; background: #6f42c1; color: white; border-radius: 6px; text-decoration: none; font-size: 14px;">
+       <i class="fa-solid fa-sort-amount-down"></i> Trier par Moyenne
+    </a>
+
+    {% if query or sort_by %}
+        <a href="{% url 'student_list' %}" class="reset-link">Réinitialiser</a>
+    {% endif %}
+</form>
+    {% if query %}
+        <p class="search-info">
+            Résultats pour <strong>"{{ query }}"</strong> — {{ etudiants|length }} trouvé(s)
+        </p>
+    {% endif %}
+
+    <!-- ===================== TABLE ===================== -->
+
+    <table>
+        <thead>
+            <tr>
+                <th>Matricule</th>
+                <th>Nom & Prénoms</th>
+                <th>Date Naissance</th>
+                <th>Âge</th>
+                <th>Genre</th>
+                <th>Niveau</th>
+                <th>Département</th>
+                <th>Filière</th>
+                <th>Moyenne</th>
+                <th>Détails</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for etudiant in etudiants %}
+            <tr>
+                <td>{{ etudiant.matricule }}</td>
+                <td><strong>{{ etudiant.nom_prenoms }}</strong></td>
+                <td>{{ etudiant.date_naissance|date:"d/m/Y" }}</td>
+                <td>{{ etudiant.age }}</td>
+                <td>{{ etudiant.get_genre_display }}</td>
+                <td>{{ etudiant.get_niveau_display }}</td>
+                <td>{{ etudiant.departement.nom }}</td>
+                <td>{{ etudiant.filiere.nom }}</td>
+                <td>
+                    {% if etudiant.moyenne_generale_finale >= 10 %}
+                        <span class="badge badge-success">{{ etudiant.moyenne_generale_finale }}</span>
+                    {% elif etudiant.moyenne_generale_finale >= 8 %}
+                        <span class="badge badge-warning">{{ etudiant.moyenne_generale_finale }}</span>
+                    {% else %}
+                        <span class="badge badge-danger">{{ etudiant.moyenne_generale_finale }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'student_detail' pk=etudiant.pk %}" class="btn-link">
+                        Voir détails
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="text-align:center; padding: 20px;">
+                    Aucun étudiant trouvé
+                </td>
+            </tr>
+            <div class="pagination" style="margin-top: 20px; text-align: center; display: flex; justify-content: center; gap: 10px; align-items: center;">
+    
+</div>
+            {% endfor %}
+        </tbody>
+    </table>
+     {% if etudiants.has_other_pages %}
+            <div class="pagination" style="margin-top: 30px; display: flex; justify-content: center; gap: 8px; align-items: center;">
+                {% if etudiants.has_previous %}
+                    <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="btn-page" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; text-decoration: none; background: white; color: #333;">&laquo;</a>
+                    <a href="?page={{ etudiants.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn-page" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; text-decoration: none; background: white; color: #333;">Précédent</a>
+                {% endif %}
+
+                <span class="current-info" style="padding: 8px 15px; background: #007bff; color: white; border-radius: 6px; font-weight: 600;">
+                    Page {{ etudiants.number }} / {{ etudiants.paginator.num_pages }}
+                </span>
+
+                {% if etudiants.has_next %}
+                    <a href="?page={{ etudiants.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn-page" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; text-decoration: none; background: white; color: #333;">Suivant</a>
+                    <a href="?page={{ etudiants.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" class="btn-page" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; text-decoration: none; background: white; color: #333;">&raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+</div>
+</div>
+
+</body>
+</html>

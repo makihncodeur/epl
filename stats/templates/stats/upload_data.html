@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/import.css' %}">
+     <link rel="icon" type="image/png" href="{% static 'img/logo_epl.png' %}">
+    <title>Importation des données académiques</title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+      
+    </style>
+</head>
+
+<body>
+
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i> EPL Stats
+        </div>
+
+       <nav class="sidebar-menu">
+        <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+        </a>
+
+        <a href="{% url 'upload_data' %}" class="menu-item {% if request.resolver_match.url_name == 'upload_data' %}active{% endif %}">
+            <i class="fa-solid fa-file-import"></i> Importer des données
+        </a>
+
+        <a href="{% url 'student_list' %}" class="menu-item {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i> Liste des Étudiants
+        </a>
+
+        <a href="{% url 'export_csv' %}" class="menu-item {% if request.resolver_match.url_name == 'export_csv' %}active{% endif %}">
+            <i class="fa-solid fa-file-export"></i> Exporter Statistiques
+        </a>
+    </nav>
+
+        
+    </aside>
+
+    <div class="main-content">
+        
+        <header class="navbar">
+            <div class="page-title">
+                <h3 style="margin:0; font-weight: 600; color: #374151;">Zone d'importation</h3>
+            </div>
+
+            <div class="navbar-user">
+                <div class="user-info">
+                    <span class="name">Administrateur</span>
+                    <span class="role">EPL Officiel</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=007bff&color=fff" alt="Profil" class="profile-pic">
+            </div>
+        </header>
+
+    <div class="content-body">
+    <div class="container">
+         <div class="watermark">EPL • OFFICIEL</div>
+        <div class="page-header">
+            <h1> Importation des données académiques</h1>
+            <p>Système de gestion statistique universitaire</p>
+        </div>
+
+        {% if error_message %}
+            <div class="alert alert-error">
+                 Erreur d'importation : {{ error_message }}
+            </div>
+        {% endif %}
+
+        <div class="alert alert-info">
+            <strong>Structure attendue du fichier CSV</strong><br>
+            Le fichier doit contenir exactement les colonnes suivantes :
+            <code>
+Matricule, Nom_prenoms,date_naissance,  Genre, Age,Niveau, Departement, Filiere,
+UE, Matiere, Enseignant, Note
+            </code>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                {{ form.csv_file.label_tag }}
+                {{ form.csv_file }}
+                <small>{{ form.csv_file.help_text }}</small>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                 Importer et analyser les données
+            </button>
+        </form>
+
+        <div class="footer-link">
+            <a href="{% url 'dashboard' %}">← Retour au tableau de bord</a>
+        </div>
+
+    </div>
+    </div>
+    </div>
+
+</body>
+</html>
+
+

@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{% static 'css/bulletin.css' %}">
+    <title>Bulletin de Notes - {{ etudiant.nom_prenoms }}</title>
+   <style>
+
+</style>
+
+</head>
+<body>
+
+   
+        
+      {% load static %} <div class="header">
+    
+    <img src="{% static 'img/EPL.jpg' %}" alt="Logo EPL" class="logo">
+    
+    <div class="header-content">
+        <h1>École Polytechnique de Lomé (EPL)</h1>
+        <h2>Bulletin de Notes Année Académique 2025/2026</h2>
+    </div>
+
+    <img src="{% static 'img/UL.webp' %}" alt="Logo UL" class="logo">
+    </div>
+     <div class="watermark">EPL-UL</div>
+    <div class="student-info">
+        <p><strong>Matricule :</strong> {{ etudiant.matricule }}</p>
+        <p><strong>Nom & Prénoms :</strong> {{ etudiant.nom_prenoms }}</p>
+        <p><strong>Date de naissance :</strong>   {{ etudiant.date_naissance|date:"d/m/Y" }} </p>
+         <p><strong>Âge :</strong> {{ etudiant.age }} ans </p>
+        <p><strong> Genre :</strong> {{ etudiant.get_genre_display }}</p>
+        <p><strong>Niveau :</strong>  {{ etudiant.get_niveau_display }} </p>
+        <p><strong>Département :</strong>  {{ etudiant.filiere.departement.nom }}</p>
+        <p><strong>Filière :</strong> {{ etudiant.filiere.nom }} </p>
+        
+        
+       
+    </div>
+
+    <h2>Résultats Détaillés</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Matière</th>
+                <th>Enseignant</th>
+                <th>Note Devoir Surveillé (40%)</th>
+                <th>Note Partielle (60%)</th>
+                <th>Note Finale</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note_obj in notes_etudiant %}
+            <tr>
+                <td>{{ note_obj.matiere.nom }}</td>
+                <td>{{ note_obj.matiere.enseignant }}</td>
+                <td>{{ note_obj.note_ds|floatformat:2 }}</td>
+                <td>{{ note_obj.note_partielle|floatformat:2 }}</td>
+                <td><strong>{{ note_obj.note_finale|floatformat:2 }}</strong></td>
+                <td class="{% if note_obj.note_finale >= 10 %}reussite{% else %}echec{% endif %}">
+                    {% if note_obj.note_finale >= 10 %}Validée{% else %}Rattrapage{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+        <img src="data:image/png;base64,{{ qr_code }}" width="90">
+    <div class="summary">
+        <p style="margin-top: 30px;">
+            <strong>Moyenne Générale Finale :</strong> 
+            <span style="font-size: 14pt;">{{ moyenne_generale|floatformat:2 }} / 20</span>
+            </p>
+            <p>
+            <strong>Mention :</strong>
+            <span style="margin-left: 20px; font-weight: bold;">
+                {{ observation|upper }}
+            </span>
+        </p>
+    </div>
+
+    <div class="signature">
+        <p>Fait à Lomé, le {% now "d F Y" %}</p>
+        <p style="margin-top: 15px;">**Le Directeur de l'EPL**</p>
+       
+        <p style="margin-top: 70px; font-weight: bold;">MEBA Kevin</p>
+    </div>
+
+</body>
+</html>

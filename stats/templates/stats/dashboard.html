@@ -1,0 +1,449 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    
+    <meta charset="UTF-8"content="width=device-width, initial-scale=1.0">
+     <link rel="icon" type="image/png" href="{% static 'img/logo_epl.png' %}">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+ <style>
+        
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script src="https://unpkg.com/@sgratzl/chartjs-chart-boxplot/build/index.umd.js"></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i> EPL Stats
+        </div>
+
+       <nav class="sidebar-menu">
+        <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+        </a>
+
+        <a href="{% url 'upload_data' %}" class="menu-item {% if request.resolver_match.url_name == 'upload_data' %}active{% endif %}">
+            <i class="fa-solid fa-file-import"></i> Importer des données
+        </a>
+
+        <a href="{% url 'student_list' %}" class="menu-item {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i> Liste des Étudiants
+        </a>
+
+        <a href="{% url 'export_csv' %}" class="menu-item {% if request.resolver_match.url_name == 'export_csv' %}active{% endif %}">
+            <i class="fa-solid fa-file-export"></i> Exporter Statistiques
+        </a>
+    </nav>
+
+        
+    </aside>
+
+    <div class="main-content">
+        
+        <header class="navbar">
+            <div class="page-title">
+                <h3 style="margin:0; font-weight: 600; color: #374151;">Vue d'ensemble</h3>
+            </div>
+
+            <div class="navbar-user">
+                <div class="user-info">
+                    <span class="name">Administrateur</span>
+                    <span class="role">EPL Officiel</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=007bff&color=fff" alt="Profil" class="profile-pic">
+            </div>
+        </header>
+
+        
+        <div class="container-fluid">
+            <div class="watermark">EPL • UL</div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <h3>Étudiants</h3>
+                    <p>{{ nb_etudiants }}</p>
+                </div>
+                <div class="stat-card green">
+                    <h3>Professeurs</h3>
+                    <p>{{ nb_professeurs }}</p>
+                </div>
+                <div class="stat-card purple">
+                    <h3>Matières</h3>
+                    <p>{{ nb_matieres }}</p>
+                </div>
+                <div class="stat-card orange">
+                    <h3>Départements</h3>
+                    <p>{{ nb_departements }}</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h2 style="margin-top:0"><i class="fa-solid fa-chart-line"></i> Synthèse des Performances par Filière</h2>
+                <p>La **Note Finale** est calculée selon la pondération **(40% DS + 60% Partiel)**.</p>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th style="width: 15%;">Département</th>
+
+                <th style="width: 15%;">Filière</th>
+
+                <th class="numeric">Moyenne DS</th>
+
+                <th class="numeric">Moyenne Partielle</th>
+
+                <th class="numeric">Moyenne Générale</th>
+
+                <th class="numeric">Médiane (Q2)</th>
+
+                <th class="numeric">Écart-Type</th>
+
+                <th class="pourcentage">Taux de Réussite</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for stat in general_stats %}
+
+            <tr>
+
+                <td>{{ stat.Departement }}</td>
+
+                <td>{{ stat.Filiere }}</td>
+
+               
+
+                <td class="numeric">{{ stat.Moyenne_DS }}</td>
+
+                <td class="numeric">{{ stat.Moyenne_Partielle }}</td>
+
+                 <td class="numeric main-average">
+
+                    <strong>{{ stat.Moyenne_Finale }}</strong>
+
+                </td>
+
+                <td class="numeric">{{ stat.Q2_Mediane }}</td>
+
+                <td class="numeric">{{ stat.Ecart_Type }}</td>
+
+                <td class="pourcentage">
+
+                    {% with taux=stat.Taux_Reussite %}
+
+                        <span class="{% if taux >= 70 %}success{% elif taux >= 50 %}warning{% else %}badge-danger{% endif %}">
+
+                            {{ taux }}%
+
+                        </span>
+                        
+                    {% endwith %}
+
+                </td>
+
+            </tr>
+            {% empty %}
+                        <tr>
+                            <td colspan="4">Aucune donnée trouvée pour les filieres.</td>
+                        </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+    <h2><i class="fa-solid fa-chart-line"></i> Comparaison des Moyennes par Genre</h2>
+
+    <p>Cette analyse montre la moyenne des notes par genre pour chaque matière.</p>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Filière</th>
+
+                <th class="numeric">Moyenne (Masculin)</th>
+
+                <th class="numeric">Moyenne (Féminin)</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for matiere, moyennes in gender_stats_processed.items %}
+
+            <tr>
+
+                <td>{{ matiere }}</td>
+
+                <td class="numeric">{{ moyennes.M|default:"N/A" }}</td>
+
+                <td class="numeric">{{ moyennes.F|default:"N/A" }}</td>
+
+            </tr>
+            {% empty %}
+                        <tr>
+                            <td colspan="4">Aucune donnée trouvée pour les genres.</td>
+                        </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+        <div class="section-box">
+                <h2><i class="fa-solid fa-layer-group"></i> Performance par Niveau (L1, L2, L3...)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Niveau académique</th>
+                            <th>Moyenne Générale</th>
+                            <th>Taux de Réussite</th>
+                            <th>Effectif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in perf_par_niveau %}
+                        <tr>
+                            <td><strong>{{ item.Niveau }}</strong></td>
+                            <td>{{ item.Moyenne }} / 20</td>
+                            <td><span class="badge bg-success">{{ item.Taux }}%</span></td>
+                            <td>{{ item.Effectif }} étudiants</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">Aucune donnée trouvée pour les niveaux.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div class="table-container" style="margin: 0;">
+                    <h2><i class="fa-solid fa-chalkboard-user"></i> Top Performance Professeurs</h2>
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Nom de l'Enseignant</th>
+                                <th class="numeric">Matières Enseignées</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prof in prof_stats %}
+                            <tr>
+                                <td><strong>{{ prof.nom }}</strong></td>
+                                <td class="numeric">
+                                    <span class="badge" style="background-color: #e0f2fe; color: #0369a1;">{{ prof.nb_matieres }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="2">Aucun professeur enregistré.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-box" style="margin: 0;">
+                    <h4>Volume d'interventions par Professeur</h4>
+                    <canvas id="profBarChart"></canvas>
+                </div>
+            </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div class="chart-box">
+                    <h4>Distribution des Notes (Boxplot)</h4>
+                    <canvas id="boxplotChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h4>Comparaison par Genre</h4>
+                    <canvas id="genderBarChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h4>Répartition des Étudiants par Niveau</h4>
+                    <canvas id="levelPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ general_stats|json_script:"general-stats-data" }}
+    {{ raw_notes_data|json_script:"raw-notes-data" }} 
+    {{ gender_stats_processed|json_script:"gender-stats-data" }}
+    {{ perf_par_niveau|json_script:"perf-niveau-data" }}
+    {{ prof_names|json_script:"prof-names-data" }}
+    {{ prof_counts|json_script:"prof-counts-data" }}
+    
+
+    <script>
+        // Fonction utilitaire pour lire les données JSON sérialisées
+        function getJsonData(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                return JSON.parse(element.textContent);
+            }
+            return {}; 
+        }
+
+        // Déclaration des constantes EN JavaScript
+        const generalStats = getJsonData("general-stats-data");
+        const rawNotesData = getJsonData("raw-notes-data");
+        const genderStatsProcessed = getJsonData("gender-stats-data");
+       
+        // --- 1. Boxplot pour la distribution (Quartiles) ---
+        // Les labels sont maintenant les Filières
+        const boxplotLabels = generalStats.map(s => s.Filiere); 
+        const boxplotData = {
+            labels: boxplotLabels,
+            // Assurez-vous que rawNotesData est bien un dictionnaire avec la Filière comme clé
+            data: boxplotLabels.map(label => rawNotesData[label] || []), 
+            datasets: [{
+                label: 'Distribution des Notes',
+                data: boxplotLabels.map(label => rawNotesData[label] || []),
+                backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                borderColor: 'rgb(75, 192, 192)',
+                borderWidth: 1,
+                padding: 10,
+                itemRadius: 0
+            }]
+        };
+         
+        new Chart(
+            document.getElementById('boxplotChart'), {
+                type: 'boxplot',
+                data: boxplotData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribution des Notes par Filière (Q1, Médiane, Q3)' 
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 20
+                        }
+                    }
+                }
+            }
+        );
+
+        // --- 2. Barres Groupées pour la Moyenne par Genre ---
+        // Les labels sont maintenant les Filières (les clés du dictionnaire genderStatsProcessed)
+        const genderLabels = Object.keys(genderStatsProcessed);
+        
+        const malesData = genderLabels.map(m => parseFloat(genderStatsProcessed[m]['M']) || 0); // Convertir en float
+        const femalesData = genderLabels.map(m => parseFloat(genderStatsProcessed[m]['F']) || 0); // Convertir en float
+
+        const genderChartData = {
+            labels: genderLabels,
+            datasets: [
+                {
+                    label: 'Moyenne - Masculin',
+                    data: malesData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                },
+                {
+                    label: 'Moyenne - Féminin',
+                    data: femalesData,
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                }
+            ]
+        };
+
+        new Chart(
+            document.getElementById('genderBarChart'), {
+                type: 'bar',
+                data: genderChartData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Moyenne des Notes comparée par Genre (Par Filière)' 
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 20
+                        }
+                    }
+                }
+            }
+        );
+
+    
+        const niveauData = JSON.parse(document.getElementById('perf-niveau-data').textContent);
+        // --- NOUVEAU : DIAGRAMME CIRCULAIRE ---
+        new Chart(document.getElementById('levelPieChart'), {
+            type: 'pie',
+            data: {
+                labels: niveauData.map(d => d.Niveau),
+                datasets: [{
+                    data: niveauData.map(d => d.Effectif),
+                    backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#17a2b8'],
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                     title: {
+                            display: true,
+                            text: 'Moyenne des Notes comparée par Niveau '
+                        }
+                }
+               
+                }
+            
+        }); 
+
+        //  : Histogramme Professeurs ---
+        const profNames = getJsonData("prof-names-data");
+        const profCounts = getJsonData("prof-counts-data");
+
+        new Chart(document.getElementById('profBarChart'), {
+            type: 'bar',
+            data: {
+                labels: profNames,
+                datasets: [{
+                    label: 'Nombre de matières',
+                    data: profCounts,
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    </script>
+    </div>
+    </div>
+</body>
+</html>
+

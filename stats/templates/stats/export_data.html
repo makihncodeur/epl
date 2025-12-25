@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{% static 'img/logo_epl.png' %}">
+    <title>Exporter les Statistiques | EPL Stats</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/export.css' %}">
+    <style>
+       
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i> EPL Stats
+        </div>
+
+       <nav class="sidebar-menu">
+        <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+        </a>
+
+        <a href="{% url 'upload_data' %}" class="menu-item {% if request.resolver_match.url_name == 'upload_data' %}active{% endif %}">
+            <i class="fa-solid fa-file-import"></i> Importer des données
+        </a>
+
+        <a href="{% url 'student_list' %}" class="menu-item {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i> Liste des Étudiants
+        </a>
+
+        <a href="{% url 'export_csv' %}" class="menu-item {% if request.resolver_match.url_name == 'export_csv' %}active{% endif %}">
+            <i class="fa-solid fa-file-export"></i> Exporter Statistiques
+        </a>
+    </nav>
+
+        
+    </aside>
+
+    <div class="main-content">
+        
+        <header class="navbar">
+             <div class="page-title">
+                <h3 style="margin:0; font-weight: 600; color: #374151;">Espace exportation</h3>
+            </div>
+
+            <div class="navbar-user">
+                <div class="user-info">
+                    <span class="name">Administrateur</span>
+                    <span class="role">EPL Officiel</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=007bff&color=fff" alt="Profil" class="profile-pic">
+            </div>
+        </header>
+
+        <div class="content-body">
+    <div class="export-card">
+        <div class="watermark">EPL • OFFICIEL</div>
+        <div class="icon-wrapper">
+            <i class="fa-solid fa-file-csv"></i>
+        </div>
+
+        <h1>Exportation des Données</h1>
+        <p class="description">
+            Générez un rapport CSV complet incluant les moyennes, les écart-types et les taux de réussite par filière.
+        </p>
+
+        <div class="info-box">
+            <strong><i class="fa-solid fa-circle-info"></i> Détails de l'export</strong>
+            Format : CSV (Séparateur ";")<br>
+            Encodage : UTF-8 (Compatible Excel)<br>
+            Contenu : Statistiques globales calculées.
+        </div>
+
+        <a href="?download=true" class="btn-download">
+            <i class="fa-solid fa-download"></i>
+            Télécharger le rapport CSV
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Retour au Tableau de bord
+        </a>
+    </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" content="width=device-width, initial-scale=1.0">
+     <link rel="icon" type="image/png" href="{% static 'img/logo_epl.png' %}">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+    <style>
+       
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Fiche Étudiant: {{ etudiant.nom_prenoms }}</h1>
+
+    <div class="breadcrumb">
+        <a href="{% url 'student_list' %}">← Liste des étudiants</a>
+    </div>
+
+    <!-- ===================== INFO CARDS ===================== -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h2>Informations personnelles</h2>
+            <p><strong>Matricule :</strong> {{ etudiant.matricule }}</p>
+            <p><strong>Nom & Prénoms :</strong> {{ etudiant.nom_prenoms }}</p>
+            <p><strong>Date de naissance :</strong> {{ etudiant.date_naissance|date:"d/m/Y" }}</p>
+            <p><strong>Âge :</strong> {{ etudiant.age }} ans</p>
+            <p><strong>Genre :</strong> {{ etudiant.get_genre_display }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Informations académiques</h2>
+            <p><strong>Niveau :</strong> {{ etudiant.get_niveau_display }}</p>
+            <p><strong>Département :</strong> {{ etudiant.departement.nom }}</p>
+            <p><strong>Filière :</strong> {{ etudiant.filiere.nom }}</p>
+            <p><strong>Moyenne Générale :</strong></p>
+            <p class="highlight">{{ moyenne_generale|floatformat:2 }} / 20</p>
+
+            <a href="{% url 'export_bulletin_pdf' pk=etudiant.pk %}" target="_blank" class="btn">
+                Télécharger le Bulletin PDF 📄
+            </a>
+        </div>
+
+    </div>
+
+    <!-- ===================== NOTES ===================== -->
+
+    <h2 class="section-title">Notes détaillées (40% DS – 60% Partiel)</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Matière</th>
+                <th>Enseignant</th>
+                <th>DS</th>
+                <th>Partiel</th>
+                <th>Note Finale</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.matiere.nom }}</td>
+                <td>{{ note.matiere.enseignant }}</td>
+                <td>{{ note.note_ds }}</td>
+                <td>{{ note.note_partielle }}</td>
+                <td class="{% if note.note_finale >= 10 %}note-ok{% else %}note-bad{% endif %}">
+                    {{ note.note_finale|floatformat:2 }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">Aucune note enregistrée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>
