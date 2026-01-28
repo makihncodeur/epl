@@ -93,7 +93,8 @@
         <thead>
             <tr>
                 <th>Matricule</th>
-                <th>Nom & Prénoms</th>
+                <th>Nom </th>
+                <th>Prénoms</th>
                 <th>Date Naissance</th>
                 <th>Âge</th>
                 <th>Genre</th>
@@ -108,7 +109,8 @@
             {% for etudiant in etudiants %}
             <tr>
                 <td>{{ etudiant.matricule }}</td>
-                <td><strong>{{ etudiant.nom_prenoms }}</strong></td>
+                <td><strong>{{ etudiant.nom }}</strong></td>
+                <td><strong>{{ etudiant.prenoms }}</strong></td>
                 <td>{{ etudiant.date_naissance|date:"d/m/Y" }}</td>
                 <td>{{ etudiant.age }}</td>
                 <td>{{ etudiant.get_genre_display }}</td>
@@ -132,7 +134,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="10" style="text-align:center; padding: 20px;">
+                <td colspan="15" style="text-align:center; padding: 20px;">
                     Aucun étudiant trouvé
                 </td>
             </tr>

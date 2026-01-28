@@ -46,7 +46,8 @@ def process_and_save_data(csv_file):
                     
                     new_etudiants_list.append(Etudiant(
                         matricule=row['Matricule'],
-                        nom_prenoms=row['Nom_Prenoms'],
+                        nom=row['Nom'],
+                        prenoms=row['Prenoms'],
                         genre=str(row['Genre']).upper()[0] if row['Genre'] else 'M',
                         age=int(row['Age']),
                         reference_bulletin=f"REF-{row['Matricule']}-{row['Annee_Academique']}",
@@ -90,7 +91,7 @@ def process_and_save_data(csv_file):
                     matiere=mat,
                     note_ds=float(row['Note_DS']),
                     note_partielle=float(row['Note_Partielle']),
-                    enseignant=row['Enseignant']
+                    
                 ))
 
             # On envoie tout en paquets de 500 pour ne pas saturer la mémoire SQL

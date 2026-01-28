@@ -15,7 +15,7 @@
 
 <div class="container">
 
-    <h1>Fiche Étudiant: {{ etudiant.nom_prenoms }}</h1>
+    <h1>Fiche Étudiant: {{ etudiant.nom }} {{ etudiant.prenoms }}</h1>
 
     <div class="breadcrumb">
         <a href="{% url 'student_list' %}">← Liste des étudiants</a>
@@ -28,7 +28,7 @@
         <div class="card">
             <h2>Informations personnelles</h2>
             <p><strong>Matricule :</strong> {{ etudiant.matricule }}</p>
-            <p><strong>Nom & Prénoms :</strong> {{ etudiant.nom_prenoms }}</p>
+            <p><strong>Nom & Prénoms :</strong> {{ etudiant.nom }} {{ etudiant.prenoms }}</p>
             <p><strong>Date de naissance :</strong> {{ etudiant.date_naissance|date:"d/m/Y" }}</p>
             <p><strong>Âge :</strong> {{ etudiant.age }} ans</p>
             <p><strong>Genre :</strong> {{ etudiant.get_genre_display }}</p>

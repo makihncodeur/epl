@@ -1,6 +1,6 @@
 
 
-from django.db.models import Avg, StdDev, Count, Q, F, FloatField 
+from django.db.models import Avg, StdDev, Count, Q, F, FloatField,When, IntegerField
 from stats.models import Note, Matiere
 from .models import Filiere
 import numpy as np
@@ -157,3 +157,32 @@ def get_performance_by_level():
         })
         
     return results
+
+def get_ue_performance_stats():
+    """ 
+    Groupe les statistiques par CODE UE uniquement pour éviter 
+    les doublons dus aux départements ou aux noms.
+    """
+    
+    # On part du modèle Note pour agréger par le code UE de la matière liée
+    stats = Note.objects.values(
+        code_ue=F('matiere__ue'), 
+        nom_ue=F('matiere__nom'),
+        prof=F('matiere__enseignant')
+    ).annotate(
+        moyenne_globale=Avg(F('note_ds') * 0.4 + F('note_partielle') * 0.6),
+        total_etudiants=Count('etudiant', distinct=True) # Compte les étudiants uniques
+    ).order_by('-moyenne_globale')
+
+    # Conversion en liste propre pour le template
+    ue_stats_clean = []
+    for item in stats:
+        ue_stats_clean.append({
+            'ue': item['code_ue'],
+            'nom': item['nom_ue'],
+            'enseignant': item['prof'],
+            'moyenne_globale': item['moyenne_globale'] or 0,
+            'total_etudiants': item['total_etudiants']
+        })
+        
+    return ue_stats_clean

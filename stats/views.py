@@ -1,13 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 
 from generate_data import ANNEE_ACADEMIQUE
-from .analytics import get_general_stats, get_raw_notes_for_visualization_by_filiere, get_gender_stats_by_filiere,get_performance_by_level
+from .analytics import get_general_stats, get_raw_notes_for_visualization_by_filiere, get_gender_stats_by_filiere,get_performance_by_level,get_ue_performance_stats
 from .forms import CSVUploadForm
 from django.template.loader import render_to_string
 from django.db.models import Avg, F, FloatField,Q,Count, OuterRef, Subquery
 from .utils import process_and_save_data
 from weasyprint import HTML, CSS
 from .models import Etudiant, Filiere, Departement,Note,Matiere,Professeur
+
+import seaborn as sns
+from io import BytesIO
+from openpyxl.drawing.image import Image as OpenpyxlImage
+import matplotlib.pyplot as plt
 
 import base64
 from io import BytesIO
@@ -31,7 +36,7 @@ def dashboard_view(request):
     # On compte combien de matières uniques chaque professeur enseigne
     for p in profs:
         # On compte combien de matières ont ce nom d'enseignant
-        count = Matiere.objects.filter(enseignant=p.nom).count()
+        count = Matiere.objects.filter(enseignant=p.nom).values('ue').distinct().count()
         if count > 0: # On n'affiche que ceux qui enseignent au moins une matière
             prof_stats_list.append({
                 'nom': p.nom,
@@ -51,6 +56,9 @@ def dashboard_view(request):
         if matiere_nom not in gender_stats_processed:
             gender_stats_processed[matiere_nom] = {}
         gender_stats_processed[matiere_nom][genre] = item['Moyenne']
+
+
+    ue_stats = get_ue_performance_stats()
         
     # 4. Contexte complet
     context = {
@@ -69,6 +77,10 @@ def dashboard_view(request):
         "gender_stats_processed": gender_stats_processed,
         "raw_notes_data": raw_notes_data,
         "page_title": "Tableau de Bord Statistique EPL",
+
+        "ue_stats": ue_stats,
+        "ue_names": [item['ue'] for item in ue_stats],
+        "ue_averages": [round(item['moyenne_globale'], 2) for item in ue_stats],
     }
     
     return render(request, 'stats/dashboard.html', context)
@@ -76,6 +88,10 @@ def dashboard_view(request):
 def upload_data_view(request):
     """Gère l'upload du fichier CSV depuis le frontend."""
     if request.method == 'POST':
+        Note.objects.all().delete()
+        Etudiant.objects.all().delete()
+        Matiere.objects.all().delete()
+        Professeur.objects.all().delete()
         form = CSVUploadForm(request.POST, request.FILES)
         if form.is_valid():
             # Récupération de l'objet fichier temporaire
@@ -123,7 +139,8 @@ def student_list_view(request):
     # 2. Gestion de la recherche
     if query:
         etudiants_queryset = etudiants_queryset.filter(
-            Q(nom_prenoms__icontains=query) | 
+            Q(nom__icontains=query) | 
+            Q(prenoms__icontains=query) |
             Q(matricule__icontains=query) |
             Q(filiere__nom__icontains=query)
         )
@@ -167,7 +184,7 @@ def student_detail_view(request, pk):
         'etudiant': etudiant,
         'notes': notes,
         'moyenne_generale': etudiant.moyenne_generale_finale, 
-        'page_title': f"Détails de l'Étudiant : {etudiant.nom_prenoms}",
+        'page_title': f"Détails de l'Étudiant : {etudiant.nom} {etudiant.prenoms}",
     }
     return render(request, 'stats/student_detail.html', context)
 
@@ -183,6 +200,10 @@ def export_data_page(request):
         # 2. RECTIFICATION : Récapitulatif par Étudiant (Une ligne par personne)
         etudiants = Etudiant.objects.select_related('filiere', 'filiere__departement').all()
         
+        stats_filiere = get_general_stats()
+        df_filiere = pd.DataFrame(stats_filiere)
+        # (Tes autres récupérations df_genre, df_recap...)
+
         recap_data = []
         for e in etudiants:
             moyenne = e.moyenne_generale_finale  # On utilise ta property existante
@@ -201,7 +222,8 @@ def export_data_page(request):
 
             recap_data.append({
                 'Matricule': e.matricule,
-                'Nom & Prénoms': e.nom_prenoms,
+                'Nom ': e.nom,
+                'Prénoms': e.prenoms,
                 'Genre': e.get_genre_display(),
                 'Filière': e.filiere.nom,
                 'Niveau': e.get_niveau_display(),
@@ -220,7 +242,10 @@ def export_data_page(request):
             df_genre.to_excel(writer, sheet_name='Comparaison Genre', index=False)
             df_niveau.to_excel(writer, sheet_name='Performance Niveau', index=False)
 
-        # 4. Envoi du fichier
+            df_recap.to_excel(writer, sheet_name='Résultats Étudiants', index=False)
+            df_filiere.to_excel(writer, sheet_name='Stats par Filière', index=False)
+            
+            
         response = HttpResponse(
             output.getvalue(),
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -274,7 +299,7 @@ def export_bulletin_pdf(request, pk):
         'notes_etudiant': notes_etudiant,
         'moyenne_generale': moyenne_generale,
         'observation': observation,
-        'page_title': f"Bulletin - {etudiant.nom_prenoms}"
+        'page_title': f"Bulletin - {etudiant.nom} {etudiant.prenoms}"
     }
 
     # 3. Rendre le template HTML avec le contexte

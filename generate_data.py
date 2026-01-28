@@ -17,54 +17,69 @@ STRUCTURE_EPL = {
 
 MATIERES_PAR_FILIERE = {
     'IS': [
-        'Architecture Logicielle', 'Programmation Orientée Objet',
-        'Test et Validation', 'Développement Mobile', 'Cloud Computing'
+        'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'IA Big Data': [
-        'Machine Learning', 'Deep Learning', 'Analyse Statistique',
-        'Bases de Données NoSQL', 'Visualisation de Données'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'SCOM': [
-        'Réseaux Avancés', 'Cybersécurité', 'Administration Système',
-        'Télécommunications', 'Sécurité des Réseaux'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'GCI': [
-        'Résistance des Matériaux', 'Calcul de Structures', 'Topographie Avancée'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'GCB': [
-        'Gestion de Chantier', 'Droit de la Construction',
-        'Matériaux de Construction Écologiques'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'ERI': [
-        'Onduleurs et Convertisseurs', 'Efficacité Énergétique', 'Micro-réseaux'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
     'ERE': [
-        "Évaluation des Ressources Solaires", "Économie de l'Énergie",
-        'Intégration au Réseau'
+         'Practical English', 'Droit, Ethique et Propriété Intellectuelle',
+        'Business Intelligence et entrepôt de données', 'Conception et Programmation', 
+        'Management de projets','Fondements Théoriques de l’Informatique','Systèmes d’aide à la décision','Programmation avancée 1: python pour la data science',
+        'Création et Gestion d’entreprise','Fondements Mathématiques Pour l’IA'
     ],
 }
 
-MATIERES_TRANSVERSALES = [
-    'Mathématiques Appliquées',
-    'Algorithmique & Structures de Données (Base)',
-    'Anglais Technique',
-    'Entrepreneuriat',
-    'Éthique et Société'
-]
+
 
 ENSEIGNANTS = [
-    'Dr. K. Dupont', 'Pr. L. Traore', 'Mme. S. Diallo',
-    'Mr. O. Konare', 'Dr. H. Kouassi',
-    'Mme. A. Kamara', 'Pr. J. Dubois'
+    'Dr. S. LAMROUS', 'Pr. L. ATCHONOUGLO', 'Mr. K. MEBA',
+    'Mr. O. APEKE', 'Dr. H. BOROZE',
+    'Mme. J. GBEDEVI', 'Pr. L. DUBOIS','Mr. K. PINDRA', 'Dr. R. HOLLWECK',
+    'Mme. S. MANIER '
 ]
 
 
-UES = ['UE1', 'UE2', 'UE3', 'UE4', 'UE_Transverse']
+UES = ['ANG2128', 'DRT2120', '1INF2120', '1INF2122', '1MGT2121','1MTH2129','2INF2120','2INF2122','2MGT2121','2MTH2129']
 NIVEAUX = ['L1', 'L2', 'L3', 'M1', 'M2']
 ANNEE_ACADEMIQUE = "2025-2026"
 
-NOMBRE_ETUDIANTS = 1200
+NOMBRE_ETUDIANTS = 500
 
+profs_melanges = list(ENSEIGNANTS)
+random.shuffle(profs_melanges)
+
+UE_ENSEIGNANT_MAP = dict(zip(UES, profs_melanges))
 # ======================================================
 # 2. GÉNÉRATION DES DONNÉES
 # ======================================================
@@ -86,7 +101,7 @@ def generate_epl_data():
         genre = random.choice(['M', 'F'])
         prenom = fake.first_name_male() if genre == 'M' else fake.first_name_female()
         nom = fake.last_name().upper()
-        nom_prenoms = f"{nom} {prenom}"
+        
 
         age = random.randint(19, 26)
         date_naissance = fake.date_of_birth(
@@ -98,26 +113,19 @@ def generate_epl_data():
         departement = filiere_departement[filiere]
         niveau = random.choice(NIVEAUX)
 
-        matieres = MATIERES_PAR_FILIERE[filiere] + MATIERES_TRANSVERSALES
-        matieres = random.sample(matieres, k=min(len(matieres), random.randint(6, 10)))
-
+        matieres = MATIERES_PAR_FILIERE[filiere][:10]
         
+        for matiere, ue in zip(matieres, UES):
 
-        for matiere in matieres:
-
-            if matiere in MATIERES_TRANSVERSALES:
-                ue = 'UE_Transverse'
-                departement_matiere = 'Transversal'
-            else:
-                ue = random.choice([u for u in UES if u != 'UE_Transverse'])
-                departement_matiere = departement
+            enseignant_fixe = UE_ENSEIGNANT_MAP[ue]
 
             note_ds = round(np.clip(np.random.normal(11.5, 3.5), 0, 20))
             note_partielle = round(np.clip(np.random.normal(12.5, 3), 0, 20))
 
             final_data.append({
                 'Matricule': matricule,
-                'Nom_Prenoms': nom_prenoms,
+                'Nom': nom,              # Nouveau champ
+                'Prenoms': prenom,
                 'Genre': genre,
                 'Age': age,
                 'Date_Naissance': date_naissance,
@@ -127,8 +135,8 @@ def generate_epl_data():
                 'Annee_Academique': ANNEE_ACADEMIQUE,
                 'UE': ue,
                 'Matiere': matiere,
-                'Departement_Matiere': departement_matiere,
-                'Enseignant': random.choice(ENSEIGNANTS),
+                'Departement_Matiere': departement,
+                'Enseignant': enseignant_fixe,
                 'Note_DS': note_ds,
                 'Note_Partielle': note_partielle
             })
@@ -141,7 +149,7 @@ def generate_epl_data():
 
 if __name__ == "__main__":
     df = generate_epl_data()
-    file_path = "simulated_grades_v9_clean.csv"
+    file_path = "simulated_grades_v10_clean.csv"
     df.to_csv(file_path, index=False)
 
     print(f"✅ Données générées avec succès : {len(df)} lignes")

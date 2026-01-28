@@ -59,7 +59,8 @@ class Etudiant(models.Model):
     )
 
     matricule = models.CharField(max_length=20, unique=True)
-    nom_prenoms = models.CharField(max_length=200)
+    nom = models.CharField(max_length=100)        # Séparé
+    prenoms = models.CharField(max_length=150)
 
     genre = models.CharField(max_length=1, choices=GENRE_CHOICES)
     age = models.PositiveIntegerField()
@@ -78,7 +79,7 @@ class Etudiant(models.Model):
 
     annee_academique = models.CharField(
         max_length=9,
-        default='2024-2025'
+        default='2025-2026'
     )
     reference_bulletin = models.CharField(
     max_length=30,
@@ -90,7 +91,7 @@ class Etudiant(models.Model):
         ordering = ['matricule']
 
     def __str__(self):
-        return f"{self.matricule} - {self.nom_prenoms}"
+        return f"{self.matricule} - {self.nom} {self.prenoms}"
 
     # -----------------------------
     # Département dérivé de la filière
