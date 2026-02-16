@@ -80,6 +80,7 @@ def process_and_save_data(csv_file):
                         nom=row['Matiere'], 
                         departement=d_obj, 
                         ue=row['UE'], 
+                        credits= row['Credits'],
                         enseignant=row['Enseignant']
                     )
                     matieres_cache[m_key] = mat_obj

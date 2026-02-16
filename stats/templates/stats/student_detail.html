@@ -56,7 +56,9 @@
     <table>
         <thead>
             <tr>
+                <th>UE</th>
                 <th>Matière</th>
+                <th>Crédits</th>
                 <th>Enseignant</th>
                 <th>DS</th>
                 <th>Partiel</th>
@@ -66,7 +68,9 @@
         <tbody>
             {% for note in notes %}
             <tr>
+                <td style="font-weight: bold; color: #4b5563;">{{ note.matiere.ue }}</td>
                 <td>{{ note.matiere.nom }}</td>
+                <td style="text-align: center;"><span class="badge-credit">{{ note.matiere.credits }}</span></td>
                 <td>{{ note.matiere.enseignant }}</td>
                 <td>{{ note.note_ds }}</td>
                 <td>{{ note.note_partielle }}</td>

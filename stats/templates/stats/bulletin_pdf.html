@@ -44,6 +44,7 @@
     <table>
         <thead>
             <tr>
+               
                 <th>Matière</th>
                 <th>Enseignant</th>
                 <th>Note Devoir Surveillé (40%)</th>
@@ -55,8 +56,9 @@
         <tbody>
             {% for note_obj in notes_etudiant %}
             <tr>
+                
                 <td>{{ note_obj.matiere.nom }}</td>
-                <td>{{ note_obj.matiere.enseignant }}</td>
+                <td><strong>{{ note_obj.matiere.enseignant }}</strong></td>
                 <td>{{ note_obj.note_ds|floatformat:2 }}</td>
                 <td>{{ note_obj.note_partielle|floatformat:2 }}</td>
                 <td><strong>{{ note_obj.note_finale|floatformat:2 }}</strong></td>

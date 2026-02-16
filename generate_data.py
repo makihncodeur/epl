@@ -71,6 +71,10 @@ ENSEIGNANTS = [
 
 
 UES = ['ANG2128', 'DRT2120', '1INF2120', '1INF2122', '1MGT2121','1MTH2129','2INF2120','2INF2122','2MGT2121','2MTH2129']
+UE_CREDITS_MAP = {
+    'ANG2128': 2, 'DRT2120': 2, '1INF2120': 4, '1INF2122': 4, '1MGT2121': 3,
+    '1MTH2129': 4, '2INF2120': 4, '2INF2122': 4, '2MGT2121': 3, '2MTH2129': 4
+}
 NIVEAUX = ['L1', 'L2', 'L3', 'M1', 'M2']
 ANNEE_ACADEMIQUE = "2025-2026"
 
@@ -118,6 +122,7 @@ def generate_epl_data():
         for matiere, ue in zip(matieres, UES):
 
             enseignant_fixe = UE_ENSEIGNANT_MAP[ue]
+            credits = UE_CREDITS_MAP[ue]
 
             note_ds = round(np.clip(np.random.normal(11.5, 3.5), 0, 20))
             note_partielle = round(np.clip(np.random.normal(12.5, 3), 0, 20))
@@ -134,6 +139,7 @@ def generate_epl_data():
                 'Niveau': niveau,
                 'Annee_Academique': ANNEE_ACADEMIQUE,
                 'UE': ue,
+                'Credits': credits,
                 'Matiere': matiere,
                 'Departement_Matiere': departement,
                 'Enseignant': enseignant_fixe,

@@ -134,6 +134,7 @@ class Etudiant(models.Model):
 class Matiere(models.Model):
     nom = models.CharField(max_length=100)
     ue = models.CharField(max_length=50)
+    credits = models.IntegerField(default=3)
     enseignant = models.CharField(max_length=100)
 
     departement = models.ForeignKey(

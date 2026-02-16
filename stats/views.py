@@ -183,6 +183,7 @@ def student_detail_view(request, pk):
     context = {
         'etudiant': etudiant,
         'notes': notes,
+        
         'moyenne_generale': etudiant.moyenne_generale_finale, 
         'page_title': f"Détails de l'Étudiant : {etudiant.nom} {etudiant.prenoms}",
     }
@@ -225,6 +226,7 @@ def export_data_page(request):
                 'Nom ': e.nom,
                 'Prénoms': e.prenoms,
                 'Genre': e.get_genre_display(),
+                'Département': e.filiere.departement.nom,
                 'Filière': e.filiere.nom,
                 'Niveau': e.get_niveau_display(),
                 'Moyenne Générale': moyenne,
